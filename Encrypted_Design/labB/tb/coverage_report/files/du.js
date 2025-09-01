@@ -1,0 +1,2 @@
+var g_data = {"data":[{"n":"work.channel_pkg","id":7,"zf":1,"tc":87.50,"g":87.50},{"n":"work.hbus_if","id":1,"zf":1,"tc":100.00,"a":100.00},{"n":"work.hbus_pkg","id":3,"zf":1,"tc":72.22,"g":72.22},{"n":"work.yapp_pkg","id":6,"zf":1,"tc":82.50,"g":82.50}]};
+processDuData(g_data);

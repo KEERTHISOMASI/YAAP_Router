@@ -1,0 +1,10 @@
+# Simulator specific files
+work/
+cov_work/
+*.ucdb
+*.log
+transcript
+vsim.wlf
+
+# Python cache
+__pycache__/

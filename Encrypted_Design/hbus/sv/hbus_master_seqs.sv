@@ -4,7 +4,8 @@ Description   :
 Notes         :
 -------------------------------------------------------------------
 -----------------------------------------------------------------*/
-
+import uvm_pkg::*;
+`include "uvm_macros.svh"
 `ifndef HBUS_MASTER_SEQ_LIB_SV
 `define HBUS_MASTER_SEQ_LIB_SV
 
@@ -23,7 +24,7 @@ class hbus_base_seq extends uvm_sequence #(hbus_transaction);
   uvm_phase phaseh;
 
   // Constructor
-  function new(string name="hbus_base_seq");
+  function new(string name = "hbus_base_seq");
     super.new(name);
   endfunction
 
@@ -45,8 +46,9 @@ endclass : hbus_base_seq
 //------------------------------------------------------------------------------
 class hbus_write_seq extends hbus_base_seq;
 
-  function new(string name="hbus_write_seq");
+  function new(string name = "hbus_write_seq");
     super.new(name);
+    //set_automatic_phase_objection(0);
   endfunction
 
   rand bit [7:0] address;
@@ -58,11 +60,12 @@ class hbus_write_seq extends hbus_base_seq;
 
   virtual task body();
     `uvm_info(get_type_name(), "Executing sequence", UVM_LOW)
-    `uvm_do_with(transaction, 
-        { transaction.haddr == address;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == address;
           transaction.hdata == data;
           transaction.hwr_rd == HBUS_WRITE; })
-    `uvm_info(get_type_name(), $sformatf("HBUS WRITE ADDRESS:%0d  DATA:%h", address, data), UVM_MEDIUM)
+    `uvm_info(get_type_name(), $sformatf("HBUS WRITE ADDRESS:%0d  DATA:%h", address, data),
+              UVM_MEDIUM)
   endtask : body
 endclass : hbus_write_seq
 
@@ -71,8 +74,9 @@ endclass : hbus_write_seq
 //------------------------------------------------------------------------------
 class hbus_read_seq extends hbus_base_seq;
 
-  function new(string name="hbus_read_seq");
+  function new(string name = "hbus_read_seq");
     super.new(name);
+    //  set_automatic_phase_objection(0);
   endfunction
 
   rand bit [7:0] address;
@@ -84,12 +88,13 @@ class hbus_read_seq extends hbus_base_seq;
 
   virtual task body();
     `uvm_info(get_type_name(), "Executing sequence", UVM_LOW)
-    `uvm_do_with(transaction, 
-        { transaction.haddr == address;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == address;
           transaction.hdata == 'h00;
           transaction.hwr_rd == HBUS_READ; })
     data = transaction.hdata;
-    `uvm_info(get_type_name(), $sformatf("HBUS READ ADDRESS:%0d  DATA:%h", address, data), UVM_MEDIUM)
+    `uvm_info(get_type_name(), $sformatf("HBUS READ ADDRESS:%0d  DATA:%h", address, data),
+              UVM_MEDIUM)
   endtask : body
 endclass : hbus_read_seq
 
@@ -98,7 +103,7 @@ endclass : hbus_read_seq
 //------------------------------------------------------------------------------
 class hbus_set_yapp_regs_seq extends hbus_base_seq;
 
-  function new(string name="hbus_set_yapp_regs_seq");
+  function new(string name = "hbus_set_yapp_regs_seq");
     super.new(name);
   endfunction
 
@@ -107,22 +112,22 @@ class hbus_set_yapp_regs_seq extends hbus_base_seq;
 
   hbus_transaction transaction;
 
-  constraint c_max_pkg { max_pkt_reg inside {[1:63]}; }
-  constraint c_enable  { enable_reg inside {[0:1]}; }
-  
+  constraint c_max_pkg {max_pkt_reg inside {[1 : 63]};}
+  constraint c_enable {enable_reg inside {[0 : 1]};}
+
   `uvm_object_utils(hbus_set_yapp_regs_seq)
 
   virtual task body();
     `uvm_info(get_type_name(), "Executing sequence", UVM_LOW)
     //Set Packet Size: hbus address 0
-    `uvm_do_with(transaction, 
-      { transaction.haddr == 0;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == 0;
         transaction.hdata == max_pkt_reg;
         transaction.hwr_rd == HBUS_WRITE; })
     `uvm_info(get_type_name(), $sformatf("WRITE YAPP MAX_PKT_REG:%h", max_pkt_reg), UVM_HIGH)
     //Enable YAPP Router: hbus address 1
-    `uvm_do_with(transaction, 
-      { transaction.haddr == 1;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == 1;
         transaction.hdata == enable_reg;
         transaction.hwr_rd == HBUS_WRITE; })
     `uvm_info(get_type_name(), $sformatf("WRITE YAPP ENABLE_REG:%h", max_pkt_reg), UVM_HIGH)
@@ -134,7 +139,7 @@ endclass : hbus_set_yapp_regs_seq
 //------------------------------------------------------------------------------
 class hbus_get_yapp_regs_seq extends hbus_base_seq;
 
-  function new(string name="hbus_get_yapp_regs_seq");
+  function new(string name = "hbus_get_yapp_regs_seq");
     super.new(name);
   endfunction
 
@@ -148,14 +153,14 @@ class hbus_get_yapp_regs_seq extends hbus_base_seq;
   virtual task body();
     `uvm_info(get_type_name(), "Executing sequence", UVM_LOW)
     //Set Packet Size: hbus address 0
-    `uvm_do_with(transaction, 
-      { transaction.haddr == 0;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == 0;
         transaction.hwr_rd == HBUS_READ; })
     max_pkt_reg = transaction.hdata;
     `uvm_info(get_type_name(), $sformatf("READ YAPP MAX_PKT_REG:%h", max_pkt_reg), UVM_HIGH)
     //Enable YAPP Router: hbus address 1
-    `uvm_do_with(transaction, 
-      { transaction.haddr == 1;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == 1;
         transaction.hwr_rd == HBUS_READ; })
     enable_reg = transaction.hdata;
     `uvm_info(get_type_name(), $sformatf("READ YAPP ENABLE_REG:%h", enable_reg), UVM_HIGH)
@@ -167,12 +172,12 @@ endclass : hbus_get_yapp_regs_seq
 //------------------------------------------------------------------------------
 class hbus_small_packet_seq extends hbus_base_seq;
 
-  function new(string name="hbus_small_packet_seq");
+  function new(string name = "hbus_small_packet_seq");
     super.new(name);
   endfunction
 
   hbus_set_yapp_regs_seq hbus_seq;
-  
+
   `uvm_object_utils(hbus_small_packet_seq)
 
   virtual task body();
@@ -186,12 +191,12 @@ endclass : hbus_small_packet_seq
 //------------------------------------------------------------------------------
 class hbus_set_default_regs_seq extends hbus_base_seq;
 
-  function new(string name="hbus_set_default_regs_seq");
+  function new(string name = "hbus_set_default_regs_seq");
     super.new(name);
   endfunction
 
   hbus_set_yapp_regs_seq hbus_seq;
-  
+
   `uvm_object_utils(hbus_set_default_regs_seq)
 
   virtual task body();
@@ -205,7 +210,7 @@ endclass : hbus_set_default_regs_seq
 //------------------------------------------------------------------------------
 class hbus_read_max_pkt_seq extends hbus_base_seq;
 
-  function new(string name="hbus_read_max_pkt_seq");
+  function new(string name = "hbus_read_max_pkt_seq");
     super.new(name);
   endfunction
 
@@ -218,8 +223,8 @@ class hbus_read_max_pkt_seq extends hbus_base_seq;
   virtual task body();
     `uvm_info(get_type_name(), "Executing sequence", UVM_LOW)
     //Max Packet Size: Address 0
-    `uvm_do_with(transaction, 
-      { transaction.haddr == 0;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == 0;
         transaction.hwr_rd == HBUS_READ; })
     max_pkt_reg = transaction.hdata;
     `uvm_info(get_type_name(), $sformatf("READ YAPP MAX_PKT_REG:%h", max_pkt_reg), UVM_HIGH)
@@ -231,7 +236,7 @@ endclass : hbus_read_max_pkt_seq
 //------------------------------------------------------------------------------
 class hbus_read_enable_seq extends hbus_base_seq;
 
-  function new(string name="hbus_read_enable_seq");
+  function new(string name = "hbus_read_enable_seq");
     super.new(name);
   endfunction
 
@@ -244,8 +249,8 @@ class hbus_read_enable_seq extends hbus_base_seq;
   virtual task body();
     `uvm_info(get_type_name(), "Executing sequence", UVM_LOW)
     //Enable Register: Address 1
-    `uvm_do_with(transaction, 
-      { transaction.haddr == 1;
+    `uvm_do_with(transaction,
+                 { transaction.haddr == 1;
         transaction.hwr_rd == HBUS_READ; })
     enable_reg = transaction.hdata;
     `uvm_info(get_type_name(), $sformatf("READ YAPP ENABLE_REG:%h", enable_reg), UVM_HIGH)
@@ -257,16 +262,16 @@ endclass : hbus_read_enable_seq
 //------------------------------------------------------------------------------
 class hbus_set_get_regs_seq extends hbus_base_seq;
 
-  function new(string name="hbus_set_get_regs_seq");
+  function new(string name = "hbus_set_get_regs_seq");
     super.new(name);
   endfunction
 
-  hbus_set_default_regs_seq  set_seq;
-  hbus_read_max_pkt_seq      read_max_seq;
-  hbus_read_enable_seq       read_en_seq;
-  hbus_write_seq             write_seq;
-  hbus_read_seq              read_seq;
-  
+  hbus_set_default_regs_seq set_seq;
+  hbus_read_max_pkt_seq     read_max_seq;
+  hbus_read_enable_seq      read_en_seq;
+  hbus_write_seq            write_seq;
+  hbus_read_seq             read_seq;
+
   `uvm_object_utils(hbus_set_get_regs_seq)
 
   virtual task body();
@@ -286,13 +291,13 @@ endclass : hbus_set_get_regs_seq
 //------------------------------------------------------------------------------
 class hbus_rand_regs_seq extends hbus_base_seq;
 
-  function new(string name="hbus_rand_regs_seq");
+  function new(string name = "hbus_rand_regs_seq");
     super.new(name);
   endfunction
 
-  hbus_set_yapp_regs_seq  set_seq;
-  hbus_get_yapp_regs_seq  get_seq;
-  
+  hbus_set_yapp_regs_seq set_seq;
+  hbus_get_yapp_regs_seq get_seq;
+
   `uvm_object_utils(hbus_rand_regs_seq)
 
   virtual task body();
@@ -308,7 +313,7 @@ endclass : hbus_rand_regs_seq
 //------------------------------------------------------------------------------
 class hbus_rand_rw_seq extends hbus_base_seq;
 
-  function new(string name="hbus_rand_rw_seq");
+  function new(string name = "hbus_rand_rw_seq");
     super.new(name);
   endfunction
 
@@ -320,11 +325,15 @@ class hbus_rand_rw_seq extends hbus_base_seq;
       //`uvm_do(req)
       `uvm_do_with(req, {req.haddr inside {[3:'h1f]};})
       //`uvm_do_with(req, {req.haddr inside {[3:'h1f]};)
-      `uvm_info(get_type_name(),
-       $sformatf("Transaction %s Address:%h Data:%h", (req.hwr_rd ? "HBUS_WRITE" : "HBUS_READ"), req.haddr, req.hdata), UVM_MEDIUM)
-   end
+      `uvm_info(get_type_name(), $sformatf(
+                "Transaction %s Address:%h Data:%h",
+                (req.hwr_rd ? "HBUS_WRITE" : "HBUS_READ"),
+                req.haddr,
+                req.hdata
+                ), UVM_MEDIUM)
+    end
   endtask : body
 endclass : hbus_rand_rw_seq
 
 
-`endif // HBUS_MASTER_SEQ_LIB_SV
+`endif  // HBUS_MASTER_SEQ_LIB_SV

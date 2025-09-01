@@ -1,7 +1,6 @@
 /*-----------------------------------------------------------------
 File name     : channel_pkg.sv
 Description   : This creates a package for the channel OVC
-Notes         :
 -------------------------------------------------------------------
 -----------------------------------------------------------------*/
 
@@ -10,10 +9,17 @@ Notes         :
 
 package channel_pkg;
 
-// UVM class library compiled in a package
-import uvm_pkg::*;
+  // Import UVM
+  import uvm_pkg::*;
+  `include "uvm_macros.svh"
 
-`include channel.svh
+  // Import the YAPP packet package so channel can use yapp_packet
+  import yapp_pkg::*;
+
+  // Include channel definitions
+  `include "channel.svh"
 
 endpackage : channel_pkg
-`endif // CHANNEL_PKG_SV
+
+`endif  // CHANNEL_PKG_SV
+

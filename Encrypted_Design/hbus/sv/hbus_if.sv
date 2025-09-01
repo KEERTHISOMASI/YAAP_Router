@@ -21,7 +21,7 @@ interface hbus_if (input clock, input reset);
   logic            hen;
   logic            hwr_rd;
   logic      [7:0] haddr;
-  logic      [7:0] hdata;
+  logic     [7:0] hdata;
 
   // For bi-directional bus on the DUT
   wire [7:0] hdata_w;
